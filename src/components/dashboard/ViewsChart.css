@@ -1,0 +1,3 @@
+.chart-row { display: grid; grid-template-columns: 1fr 2fr 48px; align-items: center; gap: 10px; margin: 10px 0; }
+.chart-row__bar { height: 8px; background: var(--purple-soft); border-radius: 8px; overflow: hidden; }
+.chart-row__bar b { display: block; background: var(--purple); height: 100%; border-radius: inherit; }

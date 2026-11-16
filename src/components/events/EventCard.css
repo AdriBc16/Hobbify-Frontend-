@@ -1,0 +1,14 @@
+.event-card { background: white; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+.event-card__cover { height: 148px; position: relative; background: #d8c9fa; }
+.event-card__cover > img { width: 100%; height: 100%; object-fit: cover; }
+.event-card__type { position: absolute; left: 10px; top: 10px; background: white; border-radius: 6px; padding: 4px 8px; font-weight: 800; font-size: 11px; }
+.event-card__fav { position: absolute; right: 10px; top: 10px; background: white; width: 33px; height: 33px; border-radius: 50%; font-size: 20px; color: #5a3787; }
+.event-card__fav.is-saved { color: #97348c; background: #fff0fa; }
+.event-card__body { padding: 12px; }
+.event-card__date { color: #693acc; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.35px; }
+.event-card__title { display: block; margin: 5px 0; font: 800 16px var(--font-title); }
+.event-card__title:hover { text-decoration: underline; }
+.event-card__foot { margin-top: 11px; border-top: 1px solid var(--line); padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.event-card__price { color: #4c238e; font-weight: 800; }
+
+@media (max-width: 760px) { .event-card__cover { height: 120px; } }

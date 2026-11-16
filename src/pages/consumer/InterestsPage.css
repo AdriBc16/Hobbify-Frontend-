@@ -1,0 +1,3 @@
+.interest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+.interest-grid .chip { text-align: left; padding: 17px; }
+@media (max-width: 760px) { .interest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

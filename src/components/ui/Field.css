@@ -1,0 +1,14 @@
+.field { display: grid; gap: 5px; font-weight: 700; }
+.field :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid #ddd4ea;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  color: var(--ink);
+  font-weight: 400;
+}
+.field--full { grid-column: 1 / -1; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+@media (max-width: 370px) { .form-grid { grid-template-columns: 1fr; } }

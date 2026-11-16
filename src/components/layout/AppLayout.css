@@ -1,0 +1,11 @@
+.workspace { margin-left: var(--sidebar-width); }
+.main { max-width: 1430px; margin: auto; padding: 26px 34px 54px; }
+
+@media (max-width: 1000px) {
+  :root { --sidebar-width: 185px; }
+  .main { padding-inline: 21px; }
+}
+@media (max-width: 760px) {
+  .workspace { margin: 0; }
+  .main { padding: 15px 12px 30px; }
+}

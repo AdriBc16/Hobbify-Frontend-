@@ -1,0 +1,2 @@
+.chip { border: 1px solid var(--line); background: white; border-radius: 9px; padding: 8px 12px; font-weight: 700; white-space: nowrap; }
+.chip--active { color: var(--purple-text); background: var(--purple-soft); border-color: #d8c9fc; }

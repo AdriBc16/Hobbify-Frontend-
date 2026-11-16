@@ -1,0 +1,65 @@
+.sidebar {
+  width: var(--sidebar-width);
+  position: fixed;
+  inset: 0 auto 0 0;
+  background: white;
+  border-right: 1px solid var(--line);
+  padding: 26px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+}
+.sidebar__bottom { margin-top: auto; }
+
+.brand { font: 800 35px var(--font-title); letter-spacing: -2.6px; margin: 0 0 38px 8px; }
+.brand__mark {
+  display: inline-grid;
+  place-items: center;
+  color: white;
+  background: var(--purple);
+  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  font: 23px sans-serif;
+  vertical-align: 3px;
+  margin-right: 3px;
+  letter-spacing: 0;
+}
+.brand__dot { color: var(--purple); }
+
+.sidebar-nav__label { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #82798b; margin: 20px 12px 8px; text-transform: uppercase; }
+
+.sidebar-nav__item,
+.mode-switch,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 3px 0;
+}
+.sidebar-nav__icon { width: 20px; text-align: center; font-size: 19px; line-height: 1; }
+.sidebar-nav__item.active,
+.sidebar-nav__item:hover { background: var(--purple-soft); color: var(--purple-text); }
+
+.mode-switch { background: #f0ebfd; color: var(--purple-text); justify-content: space-between; }
+
+.account { border-top: 1px solid var(--line); margin-top: 13px; border-radius: 0; padding-inline: 3px; }
+.account small { display: block; font-weight: 400; font-size: 10px; }
+.account__avatar { background: #ede2ff; color: #5d39a7; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; flex: none; }
+
+@media (max-width: 760px) {
+  .sidebar { position: static; width: auto; padding: 9px 12px; border: 0; }
+  .brand { font-size: 27px; margin: 0 0 4px; display: inline-block; }
+  .brand__mark { width: 27px; height: 27px; font-size: 18px; vertical-align: 2px; }
+  .sidebar-nav { display: flex; overflow: auto; }
+  .sidebar-nav > div { display: contents; }
+  .sidebar-nav__label, .account { display: none; }
+  .sidebar-nav__item { white-space: nowrap; width: auto; padding: 7px; gap: 4px; font-size: 12px; }
+  .sidebar__bottom { position: absolute; right: 10px; top: 7px; }
+  .mode-switch { width: auto; padding: 7px; font-size: 12px; }
+}

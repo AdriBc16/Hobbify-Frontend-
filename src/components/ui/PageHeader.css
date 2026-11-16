@@ -1,0 +1,2 @@
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 10px 0 23px; }
+@media (max-width: 760px) { .page-header { flex-wrap: wrap; } }

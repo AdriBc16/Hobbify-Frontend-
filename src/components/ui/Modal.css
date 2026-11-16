@@ -1,0 +1,2 @@
+.modal { border: 1px solid var(--line); border-radius: 14px; width: min(440px, calc(100% - 25px)); padding: 23px; color: var(--ink); }
+.modal::backdrop { background: #25113f70; }

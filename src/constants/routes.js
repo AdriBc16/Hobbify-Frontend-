@@ -1,0 +1,30 @@
+export const ROUTES = {
+  HOME: '/',
+  DISCOVER: '/descubrir',
+  INTERESTS: '/intereses',
+  FAVORITES: '/favoritos',
+  FOLLOWING: '/siguiendo',
+  TICKETS: '/mis-entradas',
+  EVENT: '/planes/:id',
+  ORGANIZER: '/organizadores/:name',
+
+  DASHBOARD: '/empresa',
+  MANAGE: '/empresa/eventos',
+  NEW_EVENT: '/empresa/eventos/nuevo',
+  EDIT_EVENT: '/empresa/eventos/:id/editar',
+  ATTENDEES: '/empresa/eventos/:id/inscritos',
+  SETTINGS: '/empresa/pagina',
+};
+
+export const BUSINESS_PREFIX = '/empresa';
+
+export const paths = {
+  event: (id) => `/planes/${id}`,
+  organizer: (name) => `/organizadores/${encodeURIComponent(name)}`,
+  editEvent: (id) => `/empresa/eventos/${id}/editar`,
+  attendees: (id) => `/empresa/eventos/${id}/inscritos`,
+  discover: (params = {}) => {
+    const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value)).toString();
+    return query ? `${ROUTES.DISCOVER}?${query}` : ROUTES.DISCOVER;
+  },
+};

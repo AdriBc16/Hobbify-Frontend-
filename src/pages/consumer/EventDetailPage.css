@@ -1,0 +1,4 @@
+.event-detail { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.event-detail img { width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: 14px; }
+.event-detail p { line-height: 1.6; }
+@media (max-width: 760px) { .event-detail { grid-template-columns: 1fr; } }

@@ -1,0 +1,18 @@
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.btn:hover { filter: brightness(0.93); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+.btn--primary { background: var(--purple); color: white; }
+.btn--secondary { background: white; color: var(--purple); border-color: #e6def6; }
+.btn--yellow { background: var(--yellow); color: #2c1d43; }
+.btn--link { padding: 4px; color: var(--purple); background: none; }
+.btn--link:hover { filter: none; text-decoration: underline; }
