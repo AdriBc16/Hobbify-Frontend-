@@ -6,12 +6,17 @@ import { useAppData } from '../../hooks/useAppData';
 import { useBusinessMode } from '../../hooks/useBusinessMode';
 import { BUSINESS_NAV, CONSUMER_NAV } from '../../constants/navigation';
 import { ROUTES } from '../../constants/routes';
-import { DEMO_USER } from '../../constants/demo';
+import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
 
 export default function Sidebar() {
   const isBusiness = useBusinessMode();
   const { state } = useAppData();
+  const { currentUser } = useAuth();
+
+  const displayName = isBusiness
+    ? (state.profile?.name || currentUser?.name || 'Empresa')
+    : (currentUser?.name || 'Usuario');
 
   return (
     <aside className="sidebar">
@@ -23,7 +28,7 @@ export default function Sidebar() {
           {isBusiness ? '⌂' : '♧'} <span>{isBusiness ? 'Volver a explorar' : 'Modo empresa'}</span> ↗
         </Link>
         <AccountButton
-          name={isBusiness ? state.profile.name : DEMO_USER.name}
+          name={displayName}
           to={isBusiness ? ROUTES.SETTINGS : ROUTES.INTERESTS}
         />
       </div>
