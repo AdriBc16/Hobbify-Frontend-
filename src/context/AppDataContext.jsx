@@ -3,7 +3,7 @@ import { appDataReducer, ACTIONS } from './appDataReducer';
 import { INITIAL_STATE } from '../data/demoEvents';
 import { loadJSON, saveJSON } from '../utils/storage';
 
-const STORAGE_KEY = 'ronda-v1';
+const STORAGE_KEY = 'hobbify-v1';
 
 export const AppDataContext = createContext(null);
 
