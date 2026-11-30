@@ -12,11 +12,11 @@ import './Sidebar.css';
 export default function Sidebar() {
   const isBusiness = useBusinessMode();
   const { state } = useAppData();
-  const { currentUser } = useAuth();
+  const { currentUser, isBusiness: isEmpresaAccount } = useAuth();
 
   const displayName = isBusiness
-    ? (state.profile?.name || currentUser?.name || 'Empresa')
-    : (currentUser?.name || 'Usuario');
+    ? (state.profile?.name || currentUser?.nombreComercial || currentUser?.nombre || 'Empresa')
+    : (currentUser?.nombre || 'Usuario');
 
   return (
     <aside className="sidebar">
@@ -24,9 +24,11 @@ export default function Sidebar() {
       <SidebarNav groups={isBusiness ? BUSINESS_NAV : CONSUMER_NAV} />
 
       <div className="sidebar__bottom">
-        <Link to={isBusiness ? ROUTES.HOME : ROUTES.DASHBOARD} className="mode-switch">
-          {isBusiness ? '⌂' : '♧'} <span>{isBusiness ? 'Volver a explorar' : 'Modo empresa'}</span> ↗
-        </Link>
+        {isEmpresaAccount && (
+          <Link to={isBusiness ? ROUTES.HOME : ROUTES.DASHBOARD} className="mode-switch">
+            {isBusiness ? '⌂' : '♧'} <span>{isBusiness ? 'Volver a explorar' : 'Modo empresa'}</span> ↗
+          </Link>
+        )}
         <AccountButton
           name={displayName}
           to={isBusiness ? ROUTES.SETTINGS : ROUTES.INTERESTS}

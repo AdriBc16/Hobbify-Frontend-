@@ -1,5 +1,15 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { seedUsers, getUsers, AUTH_KEY, USERS_KEY } from '../data/seeders';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { auth as authApi } from '../api/auth';
+
+/**
+ * AuthContext — conectado al backend real.
+ *
+ * currentUser: null | { id, nombre, apellido, correo, tipo, nombreComercial }
+ *   - tipo: 'USUARIO' | 'EMPRESA'
+ *
+ * Estados de loading:
+ *   - loading: true mientras se verifica la sesión inicial (GET /auth/me)
+ */
 
 const AuthContext = createContext(null);
 
@@ -7,62 +17,60 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Inicializa seeders y recupera sesión guardada
+  // Al montar, comprueba si ya hay sesión activa en el servidor
   useEffect(() => {
-    seedUsers();
-    const saved = localStorage.getItem(AUTH_KEY);
-    if (saved) setCurrentUser(JSON.parse(saved));
-    setLoading(false);
+    authApi
+      .me()
+      .then(setCurrentUser)
+      .catch(() => setCurrentUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   /**
-   * Login: busca el usuario en el store local.
+   * login(correo, contrasena)
    * Retorna { ok: true, user } o { ok: false, error: string }
    */
-  function login(email, password) {
-    const users = getUsers();
-    const user = users.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-    );
-    if (!user) return { ok: false, error: 'Correo o contraseña incorrectos.' };
-    const { password: _, ...safeUser } = user;
-    localStorage.setItem(AUTH_KEY, JSON.stringify(safeUser));
-    setCurrentUser(safeUser);
-    return { ok: true, user: safeUser };
-  }
+  const login = useCallback(async (correo, contrasena) => {
+    try {
+      const user = await authApi.login(correo, contrasena);
+      setCurrentUser(user);
+      return { ok: true, user };
+    } catch (err) {
+      return { ok: false, error: err.message ?? 'Error al iniciar sesión.' };
+    }
+  }, []);
 
   /**
-   * Registro: crea un nuevo usuario si el email no existe.
+   * register({ nombre, apellido?, correo, contrasena, tipo, nombreComercial? })
+   * tipo: 'USUARIO' | 'EMPRESA'
    * Retorna { ok: true, user } o { ok: false, error: string }
    */
-  function register({ name, email, password, role = 'consumer' }) {
-    const users = getUsers();
-    if (users.find((u) => u.email.toLowerCase() === email.toLowerCase())) {
-      return { ok: false, error: 'Ya existe una cuenta con ese correo.' };
+  const register = useCallback(async (datos) => {
+    try {
+      const user = await authApi.registro(datos);
+      setCurrentUser(user);
+      return { ok: true, user };
+    } catch (err) {
+      return { ok: false, error: err.message ?? 'Error al crear la cuenta.' };
     }
-    const newUser = {
-      id: `user-${Date.now()}`,
-      name,
-      email,
-      password,
-      role,
-      avatar: null,
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, newUser]));
-    const { password: _, ...safeUser } = newUser;
-    localStorage.setItem(AUTH_KEY, JSON.stringify(safeUser));
-    setCurrentUser(safeUser);
-    return { ok: true, user: safeUser };
-  }
+  }, []);
 
-  function logout() {
-    localStorage.removeItem(AUTH_KEY);
+  /**
+   * logout() — cierra la sesión en el servidor
+   */
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Si falla el logout, igual limpiamos la sesión local
+    }
     setCurrentUser(null);
-  }
+  }, []);
+
+  const isBusiness = currentUser?.tipo === 'EMPRESA';
 
   return (
-    <AuthContext.Provider value={{ currentUser, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ currentUser, loading, login, register, logout, isBusiness }}>
       {children}
     </AuthContext.Provider>
   );

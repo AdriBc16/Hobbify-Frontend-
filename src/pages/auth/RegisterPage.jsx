@@ -9,7 +9,15 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', role: 'consumer' });
+  const [form, setForm] = useState({
+    nombre: '',
+    apellido: '',
+    correo: '',
+    contrasena: '',
+    confirmar: '',
+    tipo: 'USUARIO',
+    nombreComercial: '',
+  });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,35 +25,46 @@ export default function RegisterPage() {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError('');
 
-    if (form.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+    if (form.contrasena.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
-    if (form.password !== form.confirm) {
+    if (form.contrasena !== form.confirmar) {
       setError('Las contraseñas no coinciden.');
+      return;
+    }
+    if (form.tipo === 'EMPRESA' && !form.nombreComercial.trim()) {
+      setError('Ingresa el nombre comercial de tu empresa.');
       return;
     }
 
     setLoading(true);
-    const result = register({ name: form.name.trim(), email: form.email.trim(), password: form.password, role: form.role });
+    const result = await register({
+      nombre: form.nombre.trim(),
+      apellido: form.apellido.trim() || null,
+      correo: form.correo.trim(),
+      contrasena: form.contrasena,
+      tipo: form.tipo,
+      nombreComercial: form.tipo === 'EMPRESA' ? form.nombreComercial.trim() : null,
+    });
     setLoading(false);
 
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    const dest = result.user.role === 'business' ? ROUTES.DASHBOARD : ROUTES.HOME;
+
+    const dest = result.user.tipo === 'EMPRESA' ? ROUTES.DASHBOARD : ROUTES.HOME;
     navigate(dest, { replace: true });
   }
 
   return (
     <div className="auth-page">
       <div className="auth-card">
-        {/* Brand */}
         <Link to={ROUTES.HOME} className="auth-brand">
           <img src={hobbifyLogo} alt="Hobbify" />
           <span className="auth-brand__name">Hobbify</span>
@@ -57,14 +76,13 @@ export default function RegisterPage() {
         <form className="auth-form" onSubmit={handleSubmit}>
           {error && <div className="auth-error">{error}</div>}
 
-          {/* Tipo de cuenta */}
           <div>
             <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>¿Cómo vas a usar Hobbify?</div>
             <div className="auth-role-group">
               <button
                 type="button"
-                className={`auth-role-btn ${form.role === 'consumer' ? 'active' : ''}`}
-                onClick={() => setForm((f) => ({ ...f, role: 'consumer' }))}
+                className={`auth-role-btn ${form.tipo === 'USUARIO' ? 'active' : ''}`}
+                onClick={() => setForm((f) => ({ ...f, tipo: 'USUARIO' }))}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="8" r="4" />
@@ -74,8 +92,8 @@ export default function RegisterPage() {
               </button>
               <button
                 type="button"
-                className={`auth-role-btn ${form.role === 'business' ? 'active' : ''}`}
-                onClick={() => setForm((f) => ({ ...f, role: 'business' }))}
+                className={`auth-role-btn ${form.tipo === 'EMPRESA' ? 'active' : ''}`}
+                onClick={() => setForm((f) => ({ ...f, tipo: 'EMPRESA' }))}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -89,25 +107,52 @@ export default function RegisterPage() {
           </div>
 
           <label className="field">
-            Nombre completo
+            Nombre
             <input
               type="text"
               placeholder="Tu nombre"
-              value={form.name}
-              onChange={set('name')}
+              value={form.nombre}
+              onChange={set('nombre')}
               required
+              maxLength={120}
               autoFocus
             />
           </label>
+
+          <label className="field">
+            Apellido (opcional)
+            <input
+              type="text"
+              placeholder="Tu apellido"
+              value={form.apellido}
+              onChange={set('apellido')}
+              maxLength={120}
+            />
+          </label>
+
+          {form.tipo === 'EMPRESA' && (
+            <label className="field">
+              Nombre comercial
+              <input
+                type="text"
+                placeholder="Ej: Casa Taller"
+                value={form.nombreComercial}
+                onChange={set('nombreComercial')}
+                required
+                maxLength={140}
+              />
+            </label>
+          )}
 
           <label className="field">
             Correo electrónico
             <input
               type="email"
               placeholder="correo@ejemplo.com"
-              value={form.email}
-              onChange={set('email')}
+              value={form.correo}
+              onChange={set('correo')}
               required
+              maxLength={254}
             />
           </label>
 
@@ -115,11 +160,12 @@ export default function RegisterPage() {
             Contraseña
             <input
               type="password"
-              placeholder="Mínimo 6 caracteres"
-              value={form.password}
-              onChange={set('password')}
+              placeholder="Mínimo 8 caracteres"
+              value={form.contrasena}
+              onChange={set('contrasena')}
               required
-              minLength={6}
+              minLength={8}
+              maxLength={72}
             />
           </label>
 
@@ -128,8 +174,8 @@ export default function RegisterPage() {
             <input
               type="password"
               placeholder="Repite tu contraseña"
-              value={form.confirm}
-              onChange={set('confirm')}
+              value={form.confirmar}
+              onChange={set('confirmar')}
               required
             />
           </label>

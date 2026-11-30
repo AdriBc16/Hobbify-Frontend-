@@ -1,11 +1,33 @@
 export function formatDate(date) {
   if (!date) return 'Horario del lugar';
-  return new Date(`${date}T12:00:00`).toLocaleDateString('es-BO', { weekday: 'short', day: 'numeric', month: 'short' });
+  const parsed = date.includes('T') ? new Date(date) : new Date(`${date}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return String(date);
+
+  const dateStr = parsed.toLocaleDateString('es-BO', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+
+  if (date.includes('T')) {
+    const timeStr = parsed.toLocaleTimeString('es-BO', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return `${dateStr} · ${timeStr}`;
+  }
+
+  return dateStr;
 }
 
 export function formatPrice(event) {
-  if (event.price) return `Bs ${event.price}`;
-  return event.type === 'Lugar' ? 'Entrada libre' : 'Gratis';
+  const price = Number(event?.price ?? event?.precio ?? 0);
+  if (price > 0) {
+    const moneda = event?.moneda && event.moneda !== 'BOB' ? event.moneda : 'Bs';
+    return `${moneda} ${price}`;
+  }
+  const tipo = (event?.rawType ?? event?.type ?? '').toLowerCase();
+  return tipo === 'lugar' ? 'Entrada libre' : 'Gratis';
 }
 
 export function formatPercent(part, total) {

@@ -16,8 +16,8 @@ export default function PrivateRoute({ children, role }) {
     return <Navigate to={ROUTES.LOGIN} state={{ from: location.pathname }} replace />;
   }
 
-  // Si la ruta requiere un rol específico y el usuario no lo tiene, redirige al home
-  if (role && currentUser.role !== role) {
+  // Si la ruta requiere un tipo específico ('EMPRESA' | 'USUARIO') y el usuario no lo tiene, redirige al home
+  if (role && currentUser.tipo !== role) {
     return <Navigate to={ROUTES.HOME} replace />;
   }
 

@@ -1,29 +1,62 @@
+import { useState } from 'react';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
 import { useAppData } from '../../hooks/useAppData';
+import { useToast } from '../../hooks/useToast';
 import { paths } from '../../constants/routes';
-import { formatDate } from '../../utils/format';
-import { bookingsOf } from '../../utils/eventSelectors';
+import { formatDate, formatPrice } from '../../utils/format';
 
 export default function TicketsPage() {
-  const { state } = useAppData();
-  const booked = state.events.filter((event) => bookingsOf(state, event.id).length);
+  const { state, cancelBooking } = useAppData();
+  const showToast = useToast();
+  const [cancelingId, setCancelingId] = useState(null);
+
+  async function handleCancel(idInscripcion) {
+    setCancelingId(idInscripcion);
+    try {
+      await cancelBooking(idInscripcion);
+      showToast('Inscripción cancelada.');
+    } catch (err) {
+      showToast(err.message ?? 'No se pudo cancelar la inscripción.');
+    } finally {
+      setCancelingId(null);
+    }
+  }
 
   return (
     <>
-      <PageHeader title="Mis entradas" subtitle="Inscripciones registradas en esta demostración." />
-      {booked.length ? (
+      <PageHeader title="Mis entradas" subtitle="Tus inscripciones registradas en Hobbify." />
+      {state.inscripciones.length ? (
         <div className="stack">
-          {booked.map((event) => (
-            <div key={event.id} className="panel list-item">
+          {state.inscripciones.map((item) => (
+            <div key={item.idInscripcion} className="panel list-item">
               <div>
-                <h3>{event.title}</h3>
+                <div className="actions" style={{ alignItems: 'center', marginBottom: 4 }}>
+                  <h3 style={{ margin: 0 }}>{item.titulo}</h3>
+                  <Badge>{item.estado}</Badge>
+                </div>
                 <p className="meta">
-                  {formatDate(event.date)} · {event.place} · {bookingsOf(state, event.id).length} entrada(s) de demostración
+                  {item.nombreEmpresa} · {formatDate(item.inicioEn)} ·{' '}
+                  {formatPrice({ price: item.importeAcordado, moneda: item.moneda, rawType: item.tipo })}
                 </p>
+                {item.codigoQr && (
+                  <p className="meta">Código QR: <strong>{item.codigoQr}</strong></p>
+                )}
               </div>
-              <Button variant="secondary" to={paths.event(event.id)}>Ver evento</Button>
+              <div className="actions">
+                <Button variant="secondary" to={paths.event(item.idPublicacion)}>Ver plan</Button>
+                {item.estado !== 'cancelada' && (
+                  <Button
+                    variant="link"
+                    disabled={cancelingId === item.idInscripcion}
+                    onClick={() => handleCancel(item.idInscripcion)}
+                  >
+                    {cancelingId === item.idInscripcion ? 'Cancelando…' : 'Cancelar'}
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </div>
