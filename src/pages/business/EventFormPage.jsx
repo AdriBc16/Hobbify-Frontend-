@@ -1,38 +1,43 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/ui/PageHeader';
-import EmptyState from '../../components/ui/EmptyState';
 import EventForm from '../../components/events/EventForm';
 import { useAppData } from '../../hooks/useAppData';
 import { useToast } from '../../hooks/useToast';
 import { ROUTES } from '../../constants/routes';
-import { findEvent, totalAttendees } from '../../utils/eventSelectors';
+import { ownEvents } from '../../utils/eventSelectors';
 
-/** Sirve para publicar (/nuevo) y para editar (/:id/editar) */
 export default function EventFormPage() {
-  const { id } = useParams();
   const navigate = useNavigate();
   const showToast = useToast();
-  const { state, saveEvent } = useAppData();
-  const event = id ? findEvent(state, id) : null;
+  const { state, createEvent } = useAppData();
+  const [saving, setSaving] = useState(false);
 
-  if (id && !event) return <EmptyState>Este evento no existe.</EmptyState>;
+  const ownLugares = ownEvents(state).filter((e) => e.rawType === 'lugar');
 
-  const submit = (data) => {
-    saveEvent(data);
-    navigate(ROUTES.MANAGE);
-    showToast(event ? 'Cambios guardados.' : 'Evento publicado en esta demostración.');
-  };
+  async function submit(payload) {
+    setSaving(true);
+    try {
+      await createEvent(payload);
+      showToast('Publicación creada.');
+      navigate(ROUTES.MANAGE);
+    } catch (err) {
+      showToast(err.message ?? 'No se pudo crear la publicación.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <>
       <PageHeader
-        title={event ? 'Editar evento' : 'Publicar evento'}
+        title="Publicar plan"
         subtitle="Configura la información que verán los asistentes."
       />
       <EventForm
-        key={id ?? 'new'}
-        initialEvent={event}
-        minCapacity={event ? Math.max(1, totalAttendees(state, event)) : 1}
+        categories={state.categories}
+        ownLugares={ownLugares}
+        saving={saving}
         onSubmit={submit}
       />
     </>

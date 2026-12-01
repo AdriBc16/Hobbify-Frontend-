@@ -1,45 +1,93 @@
-import { imageIndexFor } from '../data/images';
-import { OWN_ORGANIZER } from '../constants/demo';
-
 export const ACTIONS = {
-  TOGGLE: 'toggle',
-  VIEW_EVENT: 'viewEvent',
-  BOOK: 'book',
-  SAVE_EVENT: 'saveEvent',
+  SET_PUBLIC_DATA: 'setPublicData',
+  SET_USER_DATA: 'setUserData',
+  SET_BUSINESS_DATA: 'setBusinessData',
+  SET_EVENTS: 'setEvents',
+  SET_FAVORITES: 'setFavorites',
+  SET_FOLLOWS: 'setFollows',
+  SET_INTERESTS: 'setInterests',
+  SET_INSCRIPCIONES: 'setInscripciones',
+  SET_NOTIFICACIONES: 'setNotificaciones',
+  ADD_OWN_EVENT: 'addOwnEvent',
   SAVE_PROFILE: 'saveProfile',
+  SET_LOADING: 'setLoading',
+  SET_ERROR: 'setError',
+  RESET_USER_DATA: 'resetUserData',
 };
-
-const toggleValue = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
-
-function saveEvent(events, { id, ...fields }) {
-  const changes = { ...fields, img: imageIndexFor(fields.category) };
-  if (id) return events.map((event) => (event.id === id ? { ...event, ...changes } : event));
-  const created = { id: Date.now(), views: 0, count: 0, organizer: OWN_ORGANIZER, ...changes };
-  return [created, ...events];
-}
 
 export function appDataReducer(state, action) {
   switch (action.type) {
-    case ACTIONS.TOGGLE: // key: 'favorites' | 'follows' | 'interests'
-      return { ...state, [action.key]: toggleValue(state[action.key], action.value) };
+    case ACTIONS.SET_LOADING:
+      return { ...state, loading: action.loading };
 
-    case ACTIONS.VIEW_EVENT:
+    case ACTIONS.SET_ERROR:
+      return { ...state, error: action.error };
+
+    case ACTIONS.SET_PUBLIC_DATA:
       return {
         ...state,
-        events: state.events.map((event) => (event.id === action.id ? { ...event, views: event.views + 1 } : event)),
+        events: action.events,
+        categories: action.categories,
+        loading: false,
+        error: null,
       };
 
-    case ACTIONS.BOOK:
+    case ACTIONS.SET_USER_DATA:
       return {
         ...state,
-        bookings: { ...state.bookings, [action.id]: [...(state.bookings[action.id] ?? []), action.booking] },
+        interests: action.interests,
+        favorites: action.favorites,
+        follows: action.follows,
+        inscripciones: action.inscripciones,
+        notificaciones: action.notificaciones,
       };
 
-    case ACTIONS.SAVE_EVENT:
-      return { ...state, events: saveEvent(state.events, action.event) };
+    case ACTIONS.SET_BUSINESS_DATA:
+      return {
+        ...state,
+        profile: action.profile,
+        ownEvents: action.ownEvents,
+      };
+
+    case ACTIONS.SET_EVENTS:
+      return { ...state, events: action.events };
+
+    case ACTIONS.SET_FAVORITES:
+      return { ...state, favorites: action.favorites };
+
+    case ACTIONS.SET_FOLLOWS:
+      return { ...state, follows: action.follows };
+
+    case ACTIONS.SET_INTERESTS:
+      return { ...state, interests: action.interests };
+
+    case ACTIONS.SET_INSCRIPCIONES:
+      return { ...state, inscripciones: action.inscripciones };
+
+    case ACTIONS.SET_NOTIFICACIONES:
+      return { ...state, notificaciones: action.notificaciones };
+
+    case ACTIONS.ADD_OWN_EVENT:
+      return {
+        ...state,
+        ownEvents: [action.event, ...state.ownEvents],
+        events: [action.event, ...state.events],
+      };
 
     case ACTIONS.SAVE_PROFILE:
       return { ...state, profile: action.profile };
+
+    case ACTIONS.RESET_USER_DATA:
+      return {
+        ...state,
+        interests: [],
+        favorites: [],
+        follows: [],
+        inscripciones: [],
+        notificaciones: [],
+        ownEvents: [],
+        profile: action.emptyProfile,
+      };
 
     default:
       throw new Error(`Acción desconocida: ${action.type}`);

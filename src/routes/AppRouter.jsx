@@ -42,13 +42,13 @@ export default function AppRouter() {
         <Route path={ROUTES.FOLLOWING} element={<PrivateRoute><FollowingPage /></PrivateRoute>} />
         <Route path={ROUTES.TICKETS} element={<PrivateRoute><TicketsPage /></PrivateRoute>} />
 
-        {/* Modo empresa — requieren login + rol business */}
-        <Route path={ROUTES.DASHBOARD} element={<PrivateRoute role="business"><DashboardPage /></PrivateRoute>} />
-        <Route path={ROUTES.MANAGE} element={<PrivateRoute role="business"><ManageEventsPage /></PrivateRoute>} />
-        <Route path={ROUTES.NEW_EVENT} element={<PrivateRoute role="business"><EventFormPage /></PrivateRoute>} />
-        <Route path={ROUTES.EDIT_EVENT} element={<PrivateRoute role="business"><EventFormPage /></PrivateRoute>} />
-        <Route path={ROUTES.ATTENDEES} element={<PrivateRoute role="business"><AttendeesPage /></PrivateRoute>} />
-        <Route path={ROUTES.SETTINGS} element={<PrivateRoute role="business"><SettingsPage /></PrivateRoute>} />
+        {/* Modo empresa — requieren login + tipo EMPRESA */}
+        <Route path={ROUTES.DASHBOARD} element={<PrivateRoute role="EMPRESA"><DashboardPage /></PrivateRoute>} />
+        <Route path={ROUTES.MANAGE} element={<PrivateRoute role="EMPRESA"><ManageEventsPage /></PrivateRoute>} />
+        <Route path={ROUTES.NEW_EVENT} element={<PrivateRoute role="EMPRESA"><EventFormPage /></PrivateRoute>} />
+        <Route path={ROUTES.EDIT_EVENT} element={<PrivateRoute role="EMPRESA"><EventFormPage /></PrivateRoute>} />
+        <Route path={ROUTES.ATTENDEES} element={<PrivateRoute role="EMPRESA"><AttendeesPage /></PrivateRoute>} />
+        <Route path={ROUTES.SETTINGS} element={<PrivateRoute role="EMPRESA"><SettingsPage /></PrivateRoute>} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

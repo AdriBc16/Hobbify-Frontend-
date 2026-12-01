@@ -1,39 +1,43 @@
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
-import { useAppData } from '../../hooks/useAppData';
 import { paths } from '../../constants/routes';
 import { formatDate, formatPrice } from '../../utils/format';
-import { totalAttendees } from '../../utils/eventSelectors';
 
 export default function EventTable({ events }) {
-  const { state } = useAppData();
-
   return (
     <div className="panel">
-      <div className="section-top"><h2>Mis eventos</h2></div>
+      <div className="section-top"><h2>Mis publicaciones</h2></div>
       <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr><th>Evento</th><th>Entrada</th><th>Vistas</th><th>Inscritos</th><th>Acciones</th></tr>
-          </thead>
-          <tbody>
-            {events.map((event) => (
-              <tr key={event.id}>
-                <td>
-                  <strong>{event.title}</strong><br />
-                  <span className="meta">{formatDate(event.date)}</span>
-                </td>
-                <td><Badge>{formatPrice(event)}</Badge></td>
-                <td>{event.views}</td>
-                <td>{totalAttendees(state, event)} / {event.capacity}</td>
-                <td>
-                  <Button variant="link" to={paths.attendees(event.id)}>Ver inscritos</Button>
-                  <Button variant="link" to={paths.editEvent(event.id)}>Editar</Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {events.length ? (
+          <table className="table">
+            <thead>
+              <tr><th>Plan</th><th>Formato</th><th>Entrada</th><th>Cupos</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              {events.map((event) => (
+                <tr key={event.id}>
+                  <td>
+                    <strong>{event.title}</strong><br />
+                    <span className="meta">{formatDate(event.date)}</span>
+                  </td>
+                  <td>{event.type}</td>
+                  <td><Badge>{formatPrice(event)}</Badge></td>
+                  <td>
+                    {event.cupoMaximo != null
+                      ? `${event.cuposOcupados ?? 0} / ${event.cupoMaximo}`
+                      : 'Sin límite'}
+                  </td>
+                  <td><Badge>{event.estado}</Badge></td>
+                  <td>
+                    <Button variant="link" to={paths.event(event.id)}>Ver ficha ↗</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="sub">Aún no tienes publicaciones registradas.</p>
+        )}
       </div>
     </div>
   );

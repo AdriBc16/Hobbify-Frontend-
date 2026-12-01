@@ -19,7 +19,7 @@ export default function EventCard({ event }) {
       <div className="event-card__body">
         <div className="event-card__date">{formatDate(event.date)}</div>
         <Link to={detailPath} className="event-card__title">{event.title}</Link>
-        <p className="meta">⌖ {event.place} · Santa Cruz</p>
+        <p className="meta">⌖ {event.place}</p>
         <div className="event-card__foot">
           <span className="event-card__price">{formatPrice(event)}</span>
           <Button variant="link" to={detailPath}>Ver detalle ↗</Button>
