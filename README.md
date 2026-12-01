@@ -7,13 +7,23 @@ Prototipo de las pantallas de Ronda: explorar planes en Santa Cruz y modo empres
 npm install
 npm run dev        # http://localhost:5173
 ```
-Los datos son de demostración y se guardan en el navegador (localStorage).
+El frontend consume el backend de Hobbify en `http://localhost:8080/api/v1`. Puedes cambiarlo con `VITE_API_URL` (por ejemplo, en `.env.local`). Arranca también el backend y usa `localhost` en ambos servicios para conservar las cookies de sesión.
+
+## Búsqueda y paginación
+
+Descubrir usa `GET /api/v1/busquedas` con **9 planes por página**. El buscador encuentra coincidencias en nombres y etiquetas. Categoría, tipo, precio y ciudad se combinan en el servidor. El contador muestra el total filtrado; al cambiar filtros se vuelve a la primera página.
+
+La URL de la pantalla numera desde `page=1` y la API desde `page=0`. Las páginas se pueden enlazar y los botones Atrás/Adelante conservan filtros y posición. Una página fuera de rango se corrige a la última disponible.
+
+Para el catálogo de desarrollo de **20 planes**, ejecuta `seed-desarrollo.sql` y después `seed-eventos.sql` del backend: verás **9, 9 y 2** tarjetas. El segundo script se puede repetir sin duplicar planes.
+
+Verificación: `npm run build`, navegación por las tres páginas, búsqueda por etiquetas, filtros combinados, recarga de una página enlazada y recuperación de páginas fuera de rango.
 
 ## Pantallas
 | Modo | Ruta | Página |
 |---|---|---|
 | Explorar | `/` | Inicio (hero, intereses, recomendados) |
-| | `/descubrir` | Descubrir con filtros (`?cat=&type=&price=&q=`) |
+| | `/descubrir` | Descubrir con filtros (`?categoriaId=&tipo=&precio=&ciudad=&q=&page=`) |
 | | `/intereses` | Mis intereses |
 | | `/planes/:id` | Detalle + inscripción |
 | | `/organizadores/:name` | Página del organizador |
@@ -47,6 +57,6 @@ src/
 
 ## Convenciones
 - Un componente por archivo (`PascalCase.jsx`) con su `.css` al lado.
-- Las páginas leen y modifican datos solo a través de `useAppData()`.
+- Los datos compartidos se gestionan en `useAppData()`; Descubrir consulta su página con `publicaciones.buscar()`.
 - Los cálculos (cupos, inscritos, filtros) están en `utils/eventSelectors.js`, fuera de los componentes.
-- Para conectar un backend, solo hay que cambiar `context/AppDataContext.jsx`; las páginas no cambian.
+- Los clientes HTTP viven en `src/api/`; la adaptación de publicaciones vive en `utils/mappers.js`.

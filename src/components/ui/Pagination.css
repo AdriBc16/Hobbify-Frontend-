@@ -1,0 +1,17 @@
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pagination__summary { color: var(--muted); margin: 0; }
+.pagination__controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.pagination__controls .btn { min-width: 42px; }
+
+@media (max-width: 760px) {
+  .pagination { justify-content: center; text-align: center; }
+  .pagination__controls { justify-content: center; }
+}

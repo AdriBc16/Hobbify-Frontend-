@@ -7,7 +7,6 @@ import EmptyState from '../../components/ui/EmptyState';
 import { useAppData } from '../../hooks/useAppData';
 import { useToast } from '../../hooks/useToast';
 import { empresas as empresasApi } from '../../api/empresas';
-import { mapPublicacion } from '../../utils/mappers';
 
 const DEFAULT_COLOR = '#522bb8';
 
@@ -43,20 +42,19 @@ export default function OrganizerPage() {
     };
   }, [id]);
 
-  if (loading) return <p className="sub">Cargando perfil del organizador…</p>;
-  if (error || !publicData) return <EmptyState>{error || 'Organizador no encontrado.'}</EmptyState>;
+  if (loading || state.loading) return <p className="sub">Cargando perfil del organizador…</p>;
+  if (error || state.error || !publicData) {
+    return <EmptyState>{error || state.error || 'Organizador no encontrado.'}</EmptyState>;
+  }
 
   const { perfil, publicaciones } = publicData;
   const following = state.follows.some((f) => f.idEmpresa === Number(perfil.id));
 
+  // El perfil devuelve resúmenes (sin precio, fecha del evento ni ubicación).
+  // Las tarjetas necesitan los detalles reales que ya carga el catálogo público.
+  const eventosPorId = new Map(state.events.map((event) => [event.id, event]));
   const mappedEvents = Array.isArray(publicaciones)
-    ? publicaciones.map((p) =>
-        mapPublicacion({
-          ...p,
-          idEmpresa: perfil.id,
-          nombreEmpresa: perfil.nombreComercial,
-        })
-      )
+    ? publicaciones.map((publication) => eventosPorId.get(publication.id)).filter(Boolean)
     : [];
 
   async function handleFollow() {

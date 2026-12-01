@@ -46,7 +46,7 @@ export default function DiscoverFilters({
       />
 
       <span className="meta">
-        {resultCount} planes {query && `para “${query}”`}
+        {resultCount == null ? 'Consultando planes…' : `${resultCount} planes`} {query && `para “${query}”`}
       </span>
       {hasActiveFilters && (
         <Button variant="link" onClick={onClear}>

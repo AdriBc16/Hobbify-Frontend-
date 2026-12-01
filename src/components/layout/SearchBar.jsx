@@ -23,7 +23,8 @@ export default function SearchBar() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         aria-label="Buscar planes"
-        placeholder="Buscar eventos, talleres o lugares…"
+        maxLength={160}
+        placeholder="Buscar por nombre o etiquetas…"
       />
     </form>
   );

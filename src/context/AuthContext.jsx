@@ -47,7 +47,9 @@ export function AuthProvider({ children }) {
    */
   const register = useCallback(async (datos) => {
     try {
-      const user = await authApi.registro(datos);
+      await authApi.registro(datos);
+      // Registrar crea la cuenta; el login establece la sesión HTTP del backend.
+      const user = await authApi.login(datos.correo, datos.contrasena);
       setCurrentUser(user);
       return { ok: true, user };
     } catch (err) {

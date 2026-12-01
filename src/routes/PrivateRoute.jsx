@@ -13,7 +13,7 @@ export default function PrivateRoute({ children, role }) {
   if (loading) return null;
 
   if (!currentUser) {
-    return <Navigate to={ROUTES.LOGIN} state={{ from: location.pathname }} replace />;
+    return <Navigate to={ROUTES.LOGIN} state={{ from: location.pathname + location.search }} replace />;
   }
 
   // Si la ruta requiere un tipo específico ('EMPRESA' | 'USUARIO') y el usuario no lo tiene, redirige al home
