@@ -15,7 +15,7 @@ Descubrir usa `GET /api/v1/busquedas` con **9 planes por página**. El buscador 
 
 La URL de la pantalla numera desde `page=1` y la API desde `page=0`. Las páginas se pueden enlazar y los botones Atrás/Adelante conservan filtros y posición. Una página fuera de rango se corrige a la última disponible.
 
-Para el catálogo de desarrollo de **20 planes**, ejecuta `seed-desarrollo.sql` y después `seed-eventos.sql` del backend: verás **9, 9 y 2** tarjetas. El segundo script se puede repetir sin duplicar planes.
+Para el catálogo de desarrollo de **20 planes**, ejecuta `seed-eventos.sql` del backend sobre una base con las empresas y categorías de demostración ya cargadas: verás **9, 9 y 2** tarjetas. El segundo script se puede repetir sin duplicar planes.
 
 Verificación: `npm run build`, navegación por las tres páginas, búsqueda por etiquetas, filtros combinados, recarga de una página enlazada y recuperación de páginas fuera de rango.
 
