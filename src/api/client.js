@@ -5,7 +5,7 @@
  * - Traduce respuestas de error HTTP (400, 401, 403, 409, etc.) en errores legibles
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1';
+const BASE_URL = import.meta.env?.VITE_API_URL ?? 'http://localhost:8080/api/v1';
 
 let csrfHeader = 'X-CSRF-TOKEN';
 let csrfToken = null;
@@ -42,7 +42,7 @@ function mensajePorEstado(status) {
   }
 }
 
-async function request(method, path, body) {
+async function request(method, path, body, responseType = 'json') {
   const headers = {};
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -62,6 +62,8 @@ async function request(method, path, body) {
   });
 
   if (res.status === 204) return null;
+
+  if (res.ok && responseType === 'blob') return res.blob();
 
   const text = await res.text();
   let json = null;
@@ -90,6 +92,7 @@ async function request(method, path, body) {
 
 export const api = {
   get: (path) => request('GET', path),
+  getBlob: (path) => request('GET', path, undefined, 'blob'),
   post: (path, body) => request('POST', path, body),
   put: (path, body) => request('PUT', path, body),
   del: (path, body) => request('DELETE', path, body),

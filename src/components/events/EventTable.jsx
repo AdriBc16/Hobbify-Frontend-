@@ -30,6 +30,7 @@ export default function EventTable({ events }) {
                   <td><Badge>{event.estado}</Badge></td>
                   <td>
                     <Button variant="link" to={paths.event(event.id)}>Ver ficha ↗</Button>
+                    <Button variant="link" to={paths.attendees(event.id)}>Ver inscritos</Button>
                   </td>
                 </tr>
               ))}

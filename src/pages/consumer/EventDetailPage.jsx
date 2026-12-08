@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import { useAppData } from '../../hooks/useAppData';
 import { useToast } from '../../hooks/useToast';
+import { useAuth } from '../../context/AuthContext';
 import { publicaciones as publicacionesApi } from '../../api/publicaciones';
 import { resenas as resenasApi } from '../../api/interacciones';
 import { mapPublicacion } from '../../utils/mappers';
@@ -19,6 +20,7 @@ export default function EventDetailPage() {
   const navigate = useNavigate();
   const showToast = useToast();
   const { state, book, toggleFavorite } = useAppData();
+  const { currentUser } = useAuth();
 
   const [event, setEvent] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -66,13 +68,16 @@ export default function EventDetailPage() {
   const existingBooking = state.inscripciones.find(
     (i) => i.idPublicacion === event.id && i.estado !== 'cancelada'
   );
+  const isOwnEvent = currentUser?.tipo === 'EMPRESA' && String(currentUser.id) === String(event.idEmpresa);
   const canEnroll =
+    !isOwnEvent &&
     !isPlace(event) &&
     event.inscripcion === 'abierta' &&
     (spots === null || spots > 0) &&
     !existingBooking;
 
   async function handleBook() {
+    if (!canEnroll || bookingLoading) return;
     setBookingLoading(true);
     try {
       await book(event.id);
@@ -219,6 +224,8 @@ export default function EventDetailPage() {
                 <Button disabled={!canEnroll || bookingLoading} onClick={handleBook}>
                   {bookingLoading
                     ? 'Inscribiendo…'
+                    : isOwnEvent
+                    ? 'Es tu publicación'
                     : event.inscripcion !== 'abierta'
                     ? 'Inscripciones cerradas'
                     : spots !== null && spots <= 0
@@ -231,6 +238,9 @@ export default function EventDetailPage() {
               {saved ? '♥ Guardado' : '♡ Guardar'}
             </Button>
           </div>
+          {!isPlace(event) && isOwnEvent && (
+            <p className="sub">No puedes inscribirte en tu propia publicación.</p>
+          )}
         </div>
       </div>
     </>

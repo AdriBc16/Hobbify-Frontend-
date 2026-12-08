@@ -60,3 +60,11 @@ src/
 - Los datos compartidos se gestionan en `useAppData()`; Descubrir consulta su página con `publicaciones.buscar()`.
 - Los cálculos (cupos, inscritos, filtros) están en `utils/eventSelectors.js`, fuera de los componentes.
 - Los clientes HTTP viven en `src/api/`; la adaptación de publicaciones vive en `utils/mappers.js`.
+
+## Inscritos y Excel
+
+Con una sesión de empresa, abre **Gestiona tus eventos → Ver inscritos**. La tabla consulta el backend y muestra nombre, correo, fecha de inscripción en hora de Bolivia y estado, incluidas las inscripciones canceladas y pendientes de pago. **Exportar a Excel** descarga el archivo generado por el backend para ese plan; desde la lista de publicaciones puedes exportar todas las inscripciones de la empresa. El listado vacío permite descargar un Excel con encabezados. Los errores de sesión o permisos se muestran en pantalla y no se guardan como archivos Excel.
+
+El backend debe tener incorporados los endpoints `/empresas/me/publicaciones/{id}/inscritos`, `/empresas/me/publicaciones/{id}/inscritos.xlsx` y `/empresas/me/publicaciones/inscritos.xlsx`. El cliente conserva la cookie de sesión en las consultas y las descargas.
+
+Para verificar el cliente HTTP: `node --test src/api/inscritosEmpresa.test.js`. Para compilar: `npm run build`.
