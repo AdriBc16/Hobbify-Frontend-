@@ -49,12 +49,22 @@ export default function EventForm({ categories = [], ownLugares = [], saving = f
     e.preventDefault();
     setFormError('');
 
+    if (!titulo.trim() || !descripcion.trim()) {
+      setFormError('El título y la descripción son obligatorios.');
+      return;
+    }
+    if (tipo !== 'lugar' && finEn && new Date(finEn) <= new Date(inicioEn)) {
+      setFormError('El fin debe ser posterior al inicio.');
+      return;
+    }
+
     const payload = {
       tipo,
       titulo: titulo.trim(),
       descripcion: descripcion.trim(),
       estado,
-      inscripcion: tipo === 'lugar' ? 'no_aplica' : inscripcion,
+      inscripcion,
+      cupoMaximo: inscripcion !== 'no_aplica' && cupoMaximo ? Number(cupoMaximo) : null,
       precio: isPaid ? Number(precio) : 0,
       moneda: 'BOB',
       categoriaIds,
@@ -78,7 +88,6 @@ export default function EventForm({ categories = [], ownLugares = [], saving = f
       payload.inicioEn = toIso(inicioEn);
       if (finEn) payload.finEn = toIso(finEn);
       payload.modalidad = modalidad;
-      if (cupoMaximo) payload.cupoMaximo = Number(cupoMaximo);
 
       if (modalidad === 'virtual') {
         if (!enlaceEnLinea.trim()) {
@@ -121,7 +130,7 @@ export default function EventForm({ categories = [], ownLugares = [], saving = f
   return (
     <form className="panel form-grid" onSubmit={submit}>
       {formError && (
-        <div className="field--full" style={{ color: '#c0392b', background: '#fdecea', padding: '10px 14px', borderRadius: 10 }}>
+        <div role="alert" className="field--full" style={{ color: '#c0392b', background: '#fdecea', padding: '10px 14px', borderRadius: 10 }}>
           {formError}
         </div>
       )}
@@ -158,13 +167,6 @@ export default function EventForm({ categories = [], ownLugares = [], saving = f
             ))}
           </Field>
 
-          <Field label="Inscripción" as="select" value={inscripcion} onChange={(e) => setInscripcion(e.target.value)}>
-            <option value="abierta">Abierta</option>
-            <option value="cerrada">Cerrada</option>
-            <option value="no_aplica">No aplica</option>
-          </Field>
-
-          <Field label="Cupo máximo" type="number" min={1} value={cupoMaximo} onChange={(e) => setCupoMaximo(e.target.value)} />
 
           {modalidad !== 'virtual' && (
             <>
@@ -236,6 +238,13 @@ export default function EventForm({ categories = [], ownLugares = [], saving = f
           />
         </>
       )}
+
+      <Field label="Inscripción" as="select" value={inscripcion} onChange={(e) => setInscripcion(e.target.value)}>
+        <option value="abierta">Abierta</option>
+        <option value="cerrada">Cerrada</option>
+        <option value="no_aplica">No admite inscripciones</option>
+      </Field>
+      {inscripcion !== 'no_aplica' && <Field label="Cupo máximo (opcional)" type="number" min={1} value={cupoMaximo} onChange={(e) => setCupoMaximo(e.target.value)} />}
 
       {categories.length > 0 && (
         <div className="field--full">

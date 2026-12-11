@@ -1,16 +1,20 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../hooks/useToast';
 import { ROUTES } from '../../constants/routes';
 
 export default function AccountButton({ name, to }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const showToast = useToast();
 
-  function handleLogout(e) {
+  async function handleLogout(e) {
     e.preventDefault();
     e.stopPropagation();
-    logout();
-    navigate(ROUTES.LOGIN, { replace: true });
+    try {
+      await logout();
+      navigate(ROUTES.LOGIN, { replace: true });
+    } catch (err) { showToast(err.message ?? 'No se pudo cerrar sesión. Inténtalo otra vez.'); }
   }
 
   return (

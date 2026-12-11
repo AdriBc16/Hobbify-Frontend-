@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -15,9 +15,10 @@ import { formatDate, formatPrice } from '../../utils/format';
 import { availableSpots, isPlace, organizerName } from '../../utils/eventSelectors';
 import './EventDetailPage.css';
 
-export default function EventDetailPage() {
+export default function EventDetailPage({ own = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const showToast = useToast();
   const { state, book, toggleFavorite } = useAppData();
   const { currentUser } = useAuth();
@@ -38,7 +39,7 @@ export default function EventDetailPage() {
     setError('');
 
     Promise.all([
-      publicacionesApi.obtener(id),
+      own ? publicacionesApi.obtenerPropia(id) : publicacionesApi.obtener(id),
       resenasApi.porPublicacion(id).catch(() => []),
     ])
       .then(([pub, resList]) => {
@@ -56,7 +57,7 @@ export default function EventDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, own]);
 
   if (loading) return <p className="sub">Cargando detalle del plan…</p>;
   if (error || !event) {
@@ -66,12 +67,16 @@ export default function EventDetailPage() {
   const spots = availableSpots(state, event);
   const saved = state.favorites.some((f) => f.id === event.id);
   const existingBooking = state.inscripciones.find(
-    (i) => i.idPublicacion === event.id && i.estado !== 'cancelada'
+    (i) => i.idPublicacion === event.id
   );
   const isOwnEvent = currentUser?.tipo === 'EMPRESA' && String(currentUser.id) === String(event.idEmpresa);
   const canEnroll =
     !isOwnEvent &&
-    !isPlace(event) &&
+    Boolean(currentUser) &&
+    !state.userLoading &&
+    !state.userError &&
+    event.estado === 'publicada' &&
+    event.price === 0 &&
     event.inscripcion === 'abierta' &&
     (spots === null || spots > 0) &&
     !existingBooking;
@@ -90,7 +95,12 @@ export default function EventDetailPage() {
     }
   }
 
+  function requireLogin() {
+    navigate(ROUTES.LOGIN, { state: { from: location.pathname + location.search } });
+  }
+
   async function handleFavorite() {
+    if (!currentUser) { requireLogin(); return; }
     try {
       await toggleFavorite(event.id);
     } catch (err) {
@@ -121,7 +131,8 @@ export default function EventDetailPage() {
 
   return (
     <>
-      <Button variant="link" to={ROUTES.DISCOVER}>← Descubrir</Button>
+      <Button variant="link" to={own ? ROUTES.MANAGE : ROUTES.DISCOVER}>{own ? '← Mis publicaciones' : '← Descubrir'}</Button>
+      {own && event.estado !== 'publicada' && <p role="status">Vista privada: {event.estado}. Esta publicación no aparece en el catálogo público.</p>}
 
       <div className="section event-detail">
         <div>
@@ -196,13 +207,18 @@ export default function EventDetailPage() {
 
         <div className="panel stack">
           <div>
-            <Badge>
-              {event.type}
-              {event.category ? ` · ${event.category}` : ''}
-            </Badge>
+            <div className="actions" aria-label="Tipo y etiquetas">
+              <Badge>{event.type}</Badge>
+              {(event.categorias ?? []).map((category) => <Badge key={category.id}>{category.nombre}</Badge>)}
+            </div>
             <h1>{event.title}</h1>
             <p className="meta">⌖ {event.place}</p>
-            <p className="meta">{formatDate(event.date)}</p>
+            {isPlace(event) ? (
+              <p className="meta">Horario: {event.horario || 'No especificado'}</p>
+            ) : <>
+              <p className="meta">Inicio: {formatDate(event.inicioEn)}</p>
+              {event.finEn && <p className="meta">Fin: {formatDate(event.finEn)}</p>}
+            </>}
           </div>
           <div>
             <p className="sub">Organiza</p>
@@ -212,35 +228,34 @@ export default function EventDetailPage() {
           </div>
           <div>
             <h2>{formatPrice(event)}</h2>
-            {!isPlace(event) && spots !== null && (
+            {event.inscripcion !== 'no_aplica' && spots !== null && (
               <p className="sub">{spots} cupos disponibles</p>
             )}
           </div>
+          <p className="sub">{({ abierta: 'Inscripciones abiertas', cerrada: 'Inscripciones cerradas', no_aplica: 'No admite inscripciones' })[event.inscripcion]}</p>
+          {state.userError && currentUser && <p role="alert">{state.userError} <Button variant="link" onClick={() => window.location.reload()}>Reintentar</Button></p>}
           <div className="actions">
             {existingBooking ? (
-              <Button to={ROUTES.TICKETS}>Ya inscrito ({existingBooking.estado}) →</Button>
-            ) : (
-              !isPlace(event) && (
-                <Button disabled={!canEnroll || bookingLoading} onClick={handleBook}>
-                  {bookingLoading
-                    ? 'Inscribiendo…'
-                    : isOwnEvent
-                    ? 'Es tu publicación'
-                    : event.inscripcion !== 'abierta'
-                    ? 'Inscripciones cerradas'
-                    : spots !== null && spots <= 0
-                    ? 'Sin cupos'
-                    : 'Inscribirme'}
-                </Button>
-              )
+              <Button to={ROUTES.TICKETS}>Inscripción: {existingBooking.estado} →</Button>
+            ) : event.inscripcion !== 'no_aplica' && (
+              !currentUser && event.inscripcion === 'abierta' && event.estado === 'publicada' && event.price === 0 && (spots === null || spots > 0) ? (
+                <Button onClick={requireLogin}>Inicia sesión para inscribirte</Button>
+              ) : <Button disabled={!canEnroll || bookingLoading} onClick={handleBook}>
+                {bookingLoading ? 'Inscribiendo…'
+                  : state.userLoading ? 'Consultando inscripción…'
+                  : isOwnEvent ? 'Es tu publicación'
+                  : event.estado !== 'publicada' ? 'Publicación sin publicar'
+                  : event.inscripcion !== 'abierta' ? 'Inscripciones cerradas'
+                  : spots !== null && spots <= 0 ? 'Sin cupos'
+                  : event.price > 0 ? 'Pago no disponible'
+                  : 'Inscribirme gratis'}
+              </Button>
             )}
-            <Button variant="secondary" onClick={handleFavorite}>
-              {saved ? '♥ Guardado' : '♡ Guardar'}
-            </Button>
+            {!own && <Button variant="secondary" onClick={handleFavorite}>{saved ? '♥ Guardado' : '♡ Guardar'}</Button>}
           </div>
-          {!isPlace(event) && isOwnEvent && (
-            <p className="sub">No puedes inscribirte en tu propia publicación.</p>
-          )}
+          {isOwnEvent && <p className="sub">No puedes inscribirte en tu propia publicación.</p>}
+          {event.price > 0 && event.inscripcion !== 'no_aplica' && <p className="sub">Los pagos en línea todavía no están habilitados.</p>}
+
         </div>
       </div>
     </>

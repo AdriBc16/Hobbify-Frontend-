@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import SearchBar from './SearchBar';
 import { useBusinessMode } from '../../hooks/useBusinessMode';
 import { useAppData } from '../../hooks/useAppData';
@@ -7,6 +8,7 @@ import './Topbar.css';
 
 export default function Topbar() {
   const isBusiness = useBusinessMode();
+  const { currentUser } = useAuth();
   const { state } = useAppData();
   const unreadCount = (state.notificaciones ?? []).filter((n) => !n.leida).length;
 
@@ -14,7 +16,7 @@ export default function Topbar() {
     <header className="topbar">
       <div className="topbar__location">⌖ <span>Bolivia</span></div>
       {!isBusiness && <SearchBar />}
-      <Link
+      {currentUser && <Link
         to={isBusiness ? ROUTES.DASHBOARD : ROUTES.FOLLOWING}
         className="topbar__bell"
         aria-label="Novedades"
@@ -42,7 +44,7 @@ export default function Topbar() {
             {unreadCount}
           </span>
         )}
-      </Link>
+      </Link>}
     </header>
   );
 }

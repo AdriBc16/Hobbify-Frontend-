@@ -14,6 +14,7 @@ export const ROUTES = {
   MANAGE: '/empresa/eventos',
   NEW_EVENT: '/empresa/eventos/nuevo',
   EDIT_EVENT: '/empresa/eventos/:id/editar',
+  OWN_EVENT: '/empresa/eventos/:id',
   ATTENDEES: '/empresa/eventos/:id/inscritos',
   SETTINGS: '/empresa/pagina',
 };
@@ -24,6 +25,7 @@ export const paths = {
   event: (id) => `/planes/${id}`,
   organizer: (name) => `/organizadores/${encodeURIComponent(name)}`,
   editEvent: (id) => `/empresa/eventos/${id}/editar`,
+  ownEvent: (id) => `/empresa/eventos/${id}`,
   attendees: (id) => `/empresa/eventos/${id}/inscritos`,
   discover: (params = {}) => {
     const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value)).toString();

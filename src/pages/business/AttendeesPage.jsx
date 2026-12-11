@@ -32,7 +32,7 @@ export default function AttendeesPage() {
   useEffect(() => {
     let cancelled = false;
     setResult({ id, loading: true });
-    Promise.all([inscritosEmpresa.listar(id), publicaciones.obtener(id)])
+    Promise.all([inscritosEmpresa.listar(id), publicaciones.obtenerPropia(id)])
       .then(([inscritos, event]) => {
         if (!Array.isArray(inscritos)) throw new Error('No se pudo interpretar la lista de inscritos.');
         if (!cancelled) setResult({ id, loading: false, inscritos, event });

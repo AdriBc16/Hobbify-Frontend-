@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { paths } from '../../constants/routes';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { paths, ROUTES } from '../../constants/routes';
 
 export default function SearchBar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
 
@@ -13,7 +14,13 @@ export default function SearchBar() {
 
   const submit = (event) => {
     event.preventDefault();
-    navigate(paths.discover({ q: query.trim() }));
+    if (location.pathname === ROUTES.DISCOVER) {
+      const next = new URLSearchParams(params);
+      next.delete('page');
+      if (query.trim()) next.set('q', query.trim());
+      else next.delete('q');
+      navigate(`${ROUTES.DISCOVER}?${next}`);
+    } else navigate(paths.discover({ q: query.trim() }));
   };
 
   return (

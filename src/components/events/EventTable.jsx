@@ -11,14 +11,14 @@ export default function EventTable({ events }) {
         {events.length ? (
           <table className="table">
             <thead>
-              <tr><th>Plan</th><th>Formato</th><th>Entrada</th><th>Cupos</th><th>Estado</th><th>Acciones</th></tr>
+              <tr><th>Plan</th><th>Formato</th><th>Entrada</th><th>Cupos</th><th>Estado</th><th>Inscripciones</th><th>Acciones</th></tr>
             </thead>
             <tbody>
               {events.map((event) => (
                 <tr key={event.id}>
                   <td>
                     <strong>{event.title}</strong><br />
-                    <span className="meta">{formatDate(event.date)}</span>
+                    <span className="meta">{event.publicadaEn ? `Publicado: ${formatDate(event.publicadaEn)}` : 'Sin publicar'}</span>
                   </td>
                   <td>{event.type}</td>
                   <td><Badge>{formatPrice(event)}</Badge></td>
@@ -28,8 +28,9 @@ export default function EventTable({ events }) {
                       : 'Sin límite'}
                   </td>
                   <td><Badge>{event.estado}</Badge></td>
+                  <td>{({ abierta: 'Abiertas', cerrada: 'Cerradas', no_aplica: 'No admite inscripciones' })[event.inscripcion]}</td>
                   <td>
-                    <Button variant="link" to={paths.event(event.id)}>Ver ficha ↗</Button>
+                    <Button variant="link" to={paths.ownEvent(event.id)}>Ver ficha ↗</Button>
                     <Button variant="link" to={paths.attendees(event.id)}>Ver inscritos</Button>
                   </td>
                 </tr>

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import { ROUTES } from '../constants/routes';
 import PrivateRoute from './PrivateRoute';
+import BusinessDataBoundary from '../components/layout/BusinessDataBoundary';
 
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
@@ -32,23 +33,24 @@ export default function AppRouter() {
 
       {/* Rutas con layout principal */}
       <Route element={<AppLayout />}>
-        {/* Modo explorar — requieren login */}
-        <Route path={ROUTES.HOME} element={<PrivateRoute><HomePage /></PrivateRoute>} />
-        <Route path={ROUTES.DISCOVER} element={<PrivateRoute><DiscoverPage /></PrivateRoute>} />
+        {/* Consulta pública; las acciones de cuenta requieren sesión. */}
+        <Route path={ROUTES.HOME} element={<HomePage />} />
+        <Route path={ROUTES.DISCOVER} element={<DiscoverPage />} />
         <Route path={ROUTES.INTERESTS} element={<PrivateRoute><InterestsPage /></PrivateRoute>} />
-        <Route path={ROUTES.EVENT} element={<PrivateRoute><EventDetailPage /></PrivateRoute>} />
-        <Route path={ROUTES.ORGANIZER} element={<PrivateRoute><OrganizerPage /></PrivateRoute>} />
+        <Route path={ROUTES.EVENT} element={<EventDetailPage />} />
+        <Route path={ROUTES.ORGANIZER} element={<OrganizerPage />} />
         <Route path={ROUTES.FAVORITES} element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
         <Route path={ROUTES.FOLLOWING} element={<PrivateRoute><FollowingPage /></PrivateRoute>} />
         <Route path={ROUTES.TICKETS} element={<PrivateRoute><TicketsPage /></PrivateRoute>} />
 
         {/* Modo empresa — requieren login + tipo EMPRESA */}
-        <Route path={ROUTES.DASHBOARD} element={<PrivateRoute role="EMPRESA"><DashboardPage /></PrivateRoute>} />
-        <Route path={ROUTES.MANAGE} element={<PrivateRoute role="EMPRESA"><ManageEventsPage /></PrivateRoute>} />
-        <Route path={ROUTES.NEW_EVENT} element={<PrivateRoute role="EMPRESA"><EventFormPage /></PrivateRoute>} />
-        <Route path={ROUTES.EDIT_EVENT} element={<PrivateRoute role="EMPRESA"><EventFormPage /></PrivateRoute>} />
-        <Route path={ROUTES.ATTENDEES} element={<PrivateRoute role="EMPRESA"><AttendeesPage /></PrivateRoute>} />
-        <Route path={ROUTES.SETTINGS} element={<PrivateRoute role="EMPRESA"><SettingsPage /></PrivateRoute>} />
+        <Route path={ROUTES.DASHBOARD} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><DashboardPage /></BusinessDataBoundary></PrivateRoute>} />
+        <Route path={ROUTES.MANAGE} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><ManageEventsPage /></BusinessDataBoundary></PrivateRoute>} />
+        <Route path={ROUTES.NEW_EVENT} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><EventFormPage /></BusinessDataBoundary></PrivateRoute>} />
+        <Route path={ROUTES.EDIT_EVENT} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><EventFormPage /></BusinessDataBoundary></PrivateRoute>} />
+        <Route path={ROUTES.OWN_EVENT} element={<PrivateRoute role="EMPRESA"><EventDetailPage own /></PrivateRoute>} />
+        <Route path={ROUTES.ATTENDEES} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><AttendeesPage /></BusinessDataBoundary></PrivateRoute>} />
+        <Route path={ROUTES.SETTINGS} element={<PrivateRoute role="EMPRESA"><BusinessDataBoundary><SettingsPage /></BusinessDataBoundary></PrivateRoute>} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

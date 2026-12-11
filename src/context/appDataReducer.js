@@ -1,4 +1,5 @@
 export const ACTIONS = {
+  SET_BUSINESS_ERROR: 'setBusinessError',
   SET_PUBLIC_DATA: 'setPublicData',
   SET_USER_DATA: 'setUserData',
   SET_BUSINESS_DATA: 'setBusinessData',
@@ -32,9 +33,14 @@ export function appDataReducer(state, action) {
         error: null,
       };
 
+    case ACTIONS.SET_BUSINESS_ERROR:
+      return { ...state, businessLoading: false, businessError: action.error };
+
     case ACTIONS.SET_USER_DATA:
       return {
         ...state,
+        userLoading: false,
+        userError: action.userError,
         interests: action.interests,
         favorites: action.favorites,
         follows: action.follows,
@@ -45,6 +51,8 @@ export function appDataReducer(state, action) {
     case ACTIONS.SET_BUSINESS_DATA:
       return {
         ...state,
+        businessLoading: false,
+        businessError: null,
         profile: action.profile,
         ownEvents: action.ownEvents,
       };
@@ -71,7 +79,7 @@ export function appDataReducer(state, action) {
       return {
         ...state,
         ownEvents: [action.event, ...state.ownEvents],
-        events: [action.event, ...state.events],
+        events: action.event.estado === 'publicada' ? [action.event, ...state.events] : state.events,
       };
 
     case ACTIONS.SAVE_PROFILE:
@@ -80,6 +88,11 @@ export function appDataReducer(state, action) {
     case ACTIONS.RESET_USER_DATA:
       return {
         ...state,
+        accountId: action.accountId,
+        userLoading: action.accountId != null,
+        userError: null,
+        businessLoading: true,
+        businessError: null,
         interests: [],
         favorites: [],
         follows: [],

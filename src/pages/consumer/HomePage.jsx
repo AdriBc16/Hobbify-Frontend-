@@ -24,6 +24,14 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <section className="section" aria-label="Catálogo por tipo">
+        <h2>¿Qué quieres descubrir?</h2>
+        <div className="actions">
+          <Button to={paths.discover({ tipo: 'taller' })}>Talleres</Button>
+          <Button to={paths.discover({ tipo: 'lugar' })}>Lugares de reunión</Button>
+          <Button to={paths.discover({ tipo: 'charla' })}>Charlas</Button>
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-top">

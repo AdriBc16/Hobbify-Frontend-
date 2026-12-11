@@ -2,3 +2,5 @@
 .event-detail img { width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: 14px; }
 .event-detail p { line-height: 1.6; }
 @media (max-width: 760px) { .event-detail { grid-template-columns: 1fr; } }
+
+.event-detail > .panel { align-self: start; align-content: start; }

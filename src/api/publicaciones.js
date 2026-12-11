@@ -25,6 +25,7 @@ export const publicaciones = {
   },
 
   obtener: (id) => api.get(`/publicaciones/${id}`),
+  obtenerPropia: (id) => api.get(`/publicaciones/mias/${id}`),
   mias: () => api.get('/publicaciones/mias'),
   crear: (datos) => api.post('/publicaciones', datos),
 };

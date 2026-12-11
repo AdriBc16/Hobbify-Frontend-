@@ -21,7 +21,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <Brand />
-      <SidebarNav groups={isBusiness ? BUSINESS_NAV : CONSUMER_NAV} />
+      <SidebarNav groups={isBusiness ? BUSINESS_NAV : currentUser ? CONSUMER_NAV : [{ label: 'Explorar', items: CONSUMER_NAV[0].items.filter((item) => item.to !== ROUTES.INTERESTS) }]} />
 
       <div className="sidebar__bottom">
         {isEmpresaAccount && (
@@ -29,10 +29,15 @@ export default function Sidebar() {
             {isBusiness ? '⌂' : '♧'} <span>{isBusiness ? 'Volver a explorar' : 'Modo empresa'}</span> ↗
           </Link>
         )}
-        <AccountButton
+        {!currentUser ? (
+          <div className="stack">
+            <Link className="mode-switch" to={ROUTES.LOGIN}>Iniciar sesión</Link>
+            <Link className="mode-switch" to={ROUTES.REGISTER}>Crear cuenta</Link>
+          </div>
+        ) : <AccountButton
           name={displayName}
           to={isBusiness ? ROUTES.SETTINGS : ROUTES.INTERESTS}
-        />
+        />}
       </div>
     </aside>
   );

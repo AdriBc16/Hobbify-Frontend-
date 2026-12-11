@@ -1,7 +1,9 @@
+import '../../components/events/CategoryChips.css';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/ui/PageHeader';
-import CategoryChips from '../../components/events/CategoryChips';
+import Chip from '../../components/ui/Chip';
+import { useAppData } from '../../hooks/useAppData';
 import DiscoverFilters from '../../components/events/DiscoverFilters';
 import EventGrid from '../../components/events/EventGrid';
 import EmptyState from '../../components/ui/EmptyState';
@@ -13,6 +15,7 @@ import { mapPublicacion } from '../../utils/mappers';
 /** La URL conserva filtros y página (desde 1); la API numera páginas desde 0. */
 export default function DiscoverPage() {
   const [params, setParams] = useSearchParams();
+  const { state } = useAppData();
   const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -29,8 +32,22 @@ export default function DiscoverPage() {
     ciudad: params.get('ciudad') ?? '',
     q: params.get('q') ?? '',
   };
-  const hasActiveFilters = Object.values(filters).some(Boolean);
-  const searchKey = new URLSearchParams({ ...filters, page: page - 1, size: DISCOVER_PAGE_SIZE }).toString();
+  const etiquetas = params.getAll('etiquetas');
+  const hasActiveFilters = Object.values(filters).some(Boolean) || etiquetas.length > 0;
+  const searchParams = new URLSearchParams({ ...filters, page: page - 1, size: DISCOVER_PAGE_SIZE });
+  etiquetas.forEach((name) => searchParams.append('etiquetas', name));
+  const searchKey = searchParams.toString();
+  const selectedNames = [...new Set([...etiquetas, ...state.categories.filter((c) => String(c.id) === filters.categoriaId).map((c) => c.nombre)])];
+
+  const toggleTag = (name) => {
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    next.delete('categoriaId');
+    next.delete('etiquetas');
+    const names = selectedNames.includes(name) ? selectedNames.filter((n) => n !== name) : [...selectedNames, name];
+    names.forEach((n) => next.append('etiquetas', n));
+    setParams(next);
+  };
 
   const updateParams = (changes) => {
     const next = new URLSearchParams(params);
@@ -56,7 +73,8 @@ export default function DiscoverPage() {
     setLoading(true);
     setError('');
 
-    publicacionesApi.buscar(Object.fromEntries(new URLSearchParams(searchKey)))
+    const query = new URLSearchParams(searchKey);
+    publicacionesApi.buscar({ ...Object.fromEntries(query), etiquetas: query.getAll('etiquetas') })
       .then((result) => {
         if (cancelled) return;
         if (!Array.isArray(result?.content)) throw new Error('No se pudo interpretar la búsqueda.');
@@ -85,12 +103,13 @@ export default function DiscoverPage() {
 
   return (
     <>
-      <PageHeader title="Descubrir" subtitle="Encuentra talleres, charlas y lugares disponibles." />
-      <CategoryChips
-        showAll
-        selected={filters.categoriaId}
-        onSelect={(categoriaId) => updateParams({ categoriaId })}
-      />
+      <PageHeader title={({ taller: 'Talleres', lugar: 'Lugares de reunión', charla: 'Charlas' })[filters.tipo] || 'Descubrir'} subtitle="Encuentra talleres, charlas y lugares disponibles." />
+      <div className="category-chips" aria-label="Filtrar por etiquetas">
+        <Chip active={selectedNames.length === 0} onClick={() => {
+          const next = new URLSearchParams(params); next.delete('categoriaId'); next.delete('etiquetas'); next.delete('page'); setParams(next);
+        }}>Todas las etiquetas</Chip>
+        {state.categories.map((c) => <Chip key={c.id} active={selectedNames.includes(c.nombre)} disabled={selectedNames.length >= 10 && !selectedNames.includes(c.nombre)} onClick={() => toggleTag(c.nombre)}>{c.nombre}</Chip>)}
+      </div>
       <section className="section" aria-busy={loading}>
         <DiscoverFilters
           type={filters.tipo}

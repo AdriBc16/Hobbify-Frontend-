@@ -17,7 +17,7 @@ export default function EventCard({ event }) {
         <FavoriteButton eventId={event.id} className="event-card__fav" />
       </div>
       <div className="event-card__body">
-        <div className="event-card__date">{formatDate(event.date)}</div>
+        <div className="event-card__date">{event.rawType === 'lugar' ? (event.horario || 'Horario no especificado') : formatDate(event.inicioEn)}</div>
         <Link to={detailPath} className="event-card__title">{event.title}</Link>
         <p className="meta">⌖ {event.place}</p>
         <div className="event-card__foot">

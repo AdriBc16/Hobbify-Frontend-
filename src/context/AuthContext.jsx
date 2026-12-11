@@ -63,8 +63,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
-    } catch {
-      // Si falla el logout, igual limpiamos la sesión local
+    } catch (err) {
+      if (err.status !== 401) throw err;
     }
     setCurrentUser(null);
   }, []);

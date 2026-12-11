@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useReducer } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { appDataReducer, ACTIONS } from './appDataReducer';
 import { empresas as empresasApi } from '../api/empresas';
 import { publicaciones as publicacionesApi } from '../api/publicaciones';
@@ -26,6 +26,11 @@ const EMPTY_PROFILE = {
 };
 
 const INITIAL_STATE = {
+  accountId: null,
+  userLoading: false,
+  userError: null,
+  businessLoading: true,
+  businessError: null,
   events: [],
   categories: [],
   interests: [],
@@ -59,6 +64,8 @@ export const AppDataContext = createContext(null);
 export function AppDataProvider({ children }) {
   const [state, dispatch] = useReducer(appDataReducer, INITIAL_STATE);
   const { currentUser } = useAuth();
+  const [privateAttempt, setPrivateAttempt] = useState(0);
+  const retryPrivateData = useCallback(() => setPrivateAttempt((n) => n + 1), []);
 
   // 1. Carga datos públicos (publicaciones + categorías)
   const loadPublicData = useCallback(async () => {
@@ -85,8 +92,8 @@ export function AppDataProvider({ children }) {
 
   // 2. Carga datos del usuario autenticado (y datos de empresa si aplica)
   useEffect(() => {
+    dispatch({ type: ACTIONS.RESET_USER_DATA, emptyProfile: EMPTY_PROFILE, accountId: currentUser?.id ?? null });
     if (!currentUser) {
-      dispatch({ type: ACTIONS.RESET_USER_DATA, emptyProfile: EMPTY_PROFILE });
       return;
     }
 
@@ -110,30 +117,20 @@ export function AppDataProvider({ children }) {
         follows: segRes.status === 'fulfilled' && Array.isArray(segRes.value) ? segRes.value : [],
         inscripciones:
           insRes.status === 'fulfilled' && Array.isArray(insRes.value) ? insRes.value : [],
+        userError: insRes.status === 'rejected' ? insRes.reason.message : null,
         notificaciones:
           notRes.status === 'fulfilled' && Array.isArray(notRes.value) ? notRes.value : [],
       });
     });
 
     if (currentUser.tipo === 'EMPRESA') {
-      Promise.allSettled([empresasApi.mio(), publicacionesApi.mias()]).then(
-        ([perfilRes, miasRes]) => {
-          if (cancelled) return;
-          const profile =
-            perfilRes.status === 'fulfilled' && perfilRes.value
-              ? mapPerfilEmpresa(perfilRes.value)
-              : {
-                  ...EMPTY_PROFILE,
-                  id: currentUser.id,
-                  name: currentUser.nombreComercial ?? currentUser.nombre ?? '',
-                };
-          const ownEvents =
-            miasRes.status === 'fulfilled' && Array.isArray(miasRes.value)
-              ? miasRes.value.map(mapPublicacion)
-              : [];
-          dispatch({ type: ACTIONS.SET_BUSINESS_DATA, profile, ownEvents });
-        }
-      );
+      Promise.all([empresasApi.mio(), publicacionesApi.mias()])
+        .then(([perfil, publicaciones]) => {
+          if (!cancelled) dispatch({ type: ACTIONS.SET_BUSINESS_DATA, profile: mapPerfilEmpresa(perfil), ownEvents: publicaciones.map(mapPublicacion) });
+        })
+        .catch((err) => {
+          if (!cancelled) dispatch({ type: ACTIONS.SET_BUSINESS_ERROR, error: err.message ?? 'No se pudieron cargar los datos de empresa.' });
+        });
     } else {
       dispatch({ type: ACTIONS.SET_BUSINESS_DATA, profile: EMPTY_PROFILE, ownEvents: [] });
     }
@@ -141,7 +138,7 @@ export function AppDataProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [currentUser]);
+  }, [currentUser, privateAttempt]);
 
   const refreshEvents = useCallback(async (params = {}) => {
     const pubs = await publicacionesApi.listar(params);
@@ -210,7 +207,10 @@ export function AppDataProvider({ children }) {
   );
 
   const book = useCallback(async (idPublicacion) => {
-    const item = await inscripcionesApi.crear(Number(idPublicacion));
+    let item;
+    try { item = await inscripcionesApi.crear(Number(idPublicacion)); }
+    catch (err) { if (err.status !== 409) throw err; }
+
     const list = await inscripcionesApi.mias();
     dispatch({
       type: ACTIONS.SET_INSCRIPCIONES,
@@ -218,7 +218,7 @@ export function AppDataProvider({ children }) {
     });
     // Refresca el catálogo para actualizar cuposOcupados
     loadPublicData();
-    return item;
+    return item ?? list.find((i) => i.idPublicacion === Number(idPublicacion));
   }, [loadPublicData]);
 
   const cancelBooking = useCallback(
@@ -226,7 +226,7 @@ export function AppDataProvider({ children }) {
       await inscripcionesApi.cancelar(idInscripcion);
       dispatch({
         type: ACTIONS.SET_INSCRIPCIONES,
-        inscripciones: state.inscripciones.filter((i) => i.idInscripcion !== idInscripcion),
+        inscripciones: state.inscripciones.map((i) => i.idInscripcion === idInscripcion ? { ...i, estado: 'cancelada' } : i),
       });
       loadPublicData();
     },
@@ -274,6 +274,7 @@ export function AppDataProvider({ children }) {
   const actions = useMemo(
     () => ({
       loadPublicData,
+      retryPrivateData,
       refreshEvents,
       toggleFavorite,
       toggleFollow,
@@ -287,6 +288,7 @@ export function AppDataProvider({ children }) {
     }),
     [
       loadPublicData,
+      retryPrivateData,
       refreshEvents,
       toggleFavorite,
       toggleFollow,
@@ -300,6 +302,11 @@ export function AppDataProvider({ children }) {
     ]
   );
 
-  const value = useMemo(() => ({ state, ...actions }), [state, actions]);
+  // Never show private data left by the previous account, even for one render.
+  const visibleState = state.accountId === (currentUser?.id ?? null) ? state : {
+    ...state, interests: [], favorites: [], follows: [], inscripciones: [], notificaciones: [],
+    ownEvents: [], profile: EMPTY_PROFILE, userLoading: Boolean(currentUser), businessLoading: true,
+  };
+  const value = { state: visibleState, ...actions };
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 }

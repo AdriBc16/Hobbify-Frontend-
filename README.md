@@ -1,6 +1,6 @@
-# Ronda – Frontend (React + Vite)
+# Hobbify – Frontend (React + Vite)
 
-Prototipo de las pantallas de Ronda: explorar planes en Santa Cruz y modo empresa.
+Frontend de Hobbify: catálogo público de talleres, charlas y lugares de reunión, con funciones personales y gestión de empresa.
 
 ## Cómo correrlo
 ```bash
@@ -68,3 +68,27 @@ Con una sesión de empresa, abre **Gestiona tus eventos → Ver inscritos**. La 
 El backend debe tener incorporados los endpoints `/empresas/me/publicaciones/{id}/inscritos`, `/empresas/me/publicaciones/{id}/inscritos.xlsx` y `/empresas/me/publicaciones/inscritos.xlsx`. El cliente conserva la cookie de sesión en las consultas y las descargas.
 
 Para verificar el cliente HTTP: `node --test src/api/inscritosEmpresa.test.js`. Para compilar: `npm run build`.
+
+## Sprints 1 y 2
+
+Inicio, búsqueda, fichas y perfiles se visitan sin sesión. El inicio enlaza a los tres catálogos y Descubrir conserva texto, tipo y varias etiquetas en la URL. Inscribirse, favoritos y gestión siguen requiriendo cuenta.
+
+El formulario admite inscripciones gratuitas también para lugares. Las fichas muestran todas las etiquetas, horario o inicio/fin, costo y apertura. El panel usa la fecha de publicación y ofrece vista privada de borradores. El perfil público presenta todos los contactos guardados.
+
+### Verificación del frontend
+
+- `npm test`: pruebas del cliente HTTP.
+- `npm run build`: compilación.
+- `npm run test:e2e`: 15 recorridos reales de las HU de Sprints 1 y 2.
+
+Los recorridos requieren Playwright accesible como módulo (`npm install --no-save --package-lock=false playwright`, o `PLAYWRIGHT_MODULE_PATH` apuntando a una instalación externa) y Chromium (`npx playwright install chromium`) o Chrome instalado (`E2E_BROWSER_CHANNEL=chrome`). Se ejecutan únicamente sobre una base desechable, inicialmente sin publicaciones y con etiquetas Arte y Comunidad.
+
+Arranca backend de pruebas en 8087, permite el origen `http://localhost:5177` e inicia Vite con `VITE_API_URL=http://localhost:8087/api/v1 npm run dev -- --port 5177`. Después:
+
+```sh
+E2E_ALLOW_WRITES=1 E2E_BASE_URL=http://localhost:5177 \
+  E2E_API_URL=http://localhost:8087/api/v1 \
+  E2E_BROWSER_CHANNEL=chrome npm run test:e2e
+```
+
+El runner crea cuentas y publicaciones; no debe apuntarse a datos de desarrollo o producción. `E2E_OUTPUT_DIR` configura las capturas. La matriz completa está en `hobbify/docs/sprints-1-2-aceptacion.md` del repositorio backend.

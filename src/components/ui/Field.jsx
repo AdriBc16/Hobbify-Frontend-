@@ -1,11 +1,14 @@
+import { useId } from 'react';
 import './Field.css';
 
-/** Campo de formulario con etiqueta. as: 'input' | 'select' | 'textarea' */
+/** Cada control tiene una etiqueta explícita, sin incorporar el texto de sus opciones. */
 export default function Field({ label, as: Control = 'input', full = false, children, ...props }) {
+  const generatedId = useId();
+  const id = props.id ?? generatedId;
   return (
-    <label className={`field ${full ? 'field--full' : ''}`.trim()}>
-      {label}
-      <Control {...props}>{children}</Control>
+    <label htmlFor={id} className={`field ${full ? 'field--full' : ''}`.trim()}>
+      <span id={`${id}-label`}>{label}</span>
+      <Control {...props} id={id} aria-labelledby={`${id}-label`}>{children}</Control>
     </label>
   );
 }

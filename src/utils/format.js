@@ -7,12 +7,15 @@ export function formatDate(date) {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
+    timeZone: 'America/La_Paz',
   });
 
   if (date.includes('T')) {
     const timeStr = parsed.toLocaleTimeString('es-BO', {
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: 'America/La_Paz',
     });
     return `${dateStr} · ${timeStr}`;
   }
